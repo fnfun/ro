@@ -1,0 +1,8 @@
+#!/bin/sh
+# 替身 Prometheus：把收到的路径放进标签里，方便测试核对。
+for last; do :; done
+case "$last" in
+  *query=none*) echo '{"status":"success","data":{"result":[]}}';;
+  *query=bad*) echo '{"status":"error","error":"parse error"}'; exit 1;;
+  *) printf '{"status":"success","data":{"result":[{"metric":{"path":"%s"},"value":[1,"42"]}]}}\n' "$last";;
+esac

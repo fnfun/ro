@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "name": "gopls",
+  "summary": "按名字精确查 Go 的定义、引用、实现和调用，包括当参数传、赋给变量或注入的函数，以及字段和接口方法。查的是本地工作区，第一行说明它是不是最新",
+  "command": "@gopls",
+  "handler": "~/.config/ro/handlers/gopls.py",
+  "timeout": 60,
+  "env": {
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-mod=readonly",
+    "GOWORK": "off"
+  },
+  "actions": {
+    "refs": {
+      "summary": "哪里用到了它，分清调用和当成值传递",
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"},
+        {"name": "names", "pattern": "[\\pL_][\\pL\\pN_]*", "many": true}
+      ],
+      "options": {
+        "--file": {"pattern": "[\\pL\\pN_.][\\pL\\pN_./-]*", "forbid": "(^|/)\\.\\.(/|$)", "summary": "只看路径里有这段文字的定义"},
+        "--tests": {"summary": "也列出测试文件里的"}
+      },
+      "handled": true
+    },
+    "def": {
+      "summary": "定义在哪里，同名的全部列出",
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"},
+        {"name": "names", "pattern": "[\\pL_][\\pL\\pN_]*", "many": true}
+      ],
+      "options": {
+        "--file": {"pattern": "[\\pL\\pN_.][\\pL\\pN_./-]*", "forbid": "(^|/)\\.\\.(/|$)", "summary": "只看路径里有这段文字的定义"}
+      },
+      "handled": true
+    },
+    "impl": {
+      "summary": "接口或接口方法有哪些实现",
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"},
+        {"name": "names", "pattern": "[\\pL_][\\pL\\pN_]*", "many": true}
+      ],
+      "options": {
+        "--file": {"pattern": "[\\pL\\pN_.][\\pL\\pN_./-]*", "forbid": "(^|/)\\.\\.(/|$)", "summary": "只看路径里有这段文字的定义"},
+        "--tests": {"summary": "也列出测试文件里的"}
+      },
+      "handled": true
+    },
+    "calls": {
+      "summary": "谁调用它，它又调用了谁",
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"},
+        {"name": "names", "pattern": "[\\pL_][\\pL\\pN_]*", "many": true}
+      ],
+      "options": {
+        "--file": {"pattern": "[\\pL\\pN_.][\\pL\\pN_./-]*", "forbid": "(^|/)\\.\\.(/|$)", "summary": "只看路径里有这段文字的定义"}
+      },
+      "handled": true
+    },
+    "_go": {
+      "internal": true,
+      "command": "@go",
+      "argv": ["env", "-json", "GOMODCACHE", "GOROOT"]
+    },
+    "_packages": {
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"},
+        {"name": "toolchain", "type": "dir", "within": "@go_roots", "marker": "bin/go"}
+      ],
+      "internal": true,
+      "timeout": 55,
+      "command": "/usr/bin/env",
+      "env": {"PATH": "{toolchain}/bin:/usr/bin:/bin"},
+      "argv": ["go", "list", "-C", "{repo}", "-e", "-deps", "-test", "-f", "{{with .Error}}{{printf \"ERR\\t%s\\t%s\" $.ImportPath .}}{{end }}{{if .Module}}{{if .Module.Main}}{{range .IgnoredGoFiles}}{{printf \"\\nIGN\\t%s/%s\" $.Dir .}}{{end }}{{end }}{{end }}", "./..."]
+    },
+    "_gopls": {
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"},
+        {"name": "toolchain", "type": "dir", "within": "@go_roots", "marker": "bin/go"},
+        {"name": "method", "enum": ["initialize", "textDocument/definition", "textDocument/references", "textDocument/implementation", "textDocument/prepareCallHierarchy", "callHierarchy/incomingCalls", "callHierarchy/outgoingCalls"]},
+        {"name": "params", "pattern": "\\{.*\\}"}
+      ],
+      "internal": true,
+      "timeout": 55,
+      "lsp": "repo",
+      "env": {"PATH": "{toolchain}/bin:/usr/bin:/bin"},
+      "argv": ["serve"]
+    },
+    "_status": {
+      "args": [{"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"}],
+      "internal": true,
+      "command": "git",
+      "argv": ["--no-optional-locks", "-C", "{repo}", "-c", "core.fsmonitor=false", "status", "--porcelain=v2", "--branch", "--untracked-files=no"]
+    },
+    "_default": {
+      "args": [{"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"}],
+      "internal": true,
+      "command": "git",
+      "argv": ["-C", "{repo}", "for-each-ref", "--format=%(objectname) %(symref:short)", "refs/remotes/origin/HEAD"]
+    },
+    "_distance": {
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"},
+        {"name": "range", "pattern": "[0-9a-f]{40,64}\\.\\.\\.[0-9a-f]{40,64}"}
+      ],
+      "internal": true,
+      "command": "git",
+      "argv": ["-C", "{repo}", "rev-list", "--left-right", "--count", "{range}"]
+    }
+  }
+}

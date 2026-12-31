@@ -1,0 +1,20 @@
+{
+  "format": 1, "name": "metrics", "summary": "查集群里的 Prometheus，只能读查询接口", "command": "@prom", "handler": "@self", "env": {"RO_TEST_ROLE": "metrics"}, "timeout": 30,
+  "actions": {
+    "query": {
+      "summary": "查一个时间点", "handled": true,
+      "args": [{"name": "server", "enum": "@prom_servers"}, {"name": "expr", "pattern": "[^\\x00-\\x1f]+"}],
+      "options": {"--time": {"pattern": "[0-9]{10}"}}
+    },
+    "range": {
+      "summary": "查一段时间", "handled": true,
+      "args": [{"name": "server", "enum": "@prom_servers"}, {"name": "expr", "pattern": "[^\\x00-\\x1f]+"}],
+      "options": {"--start": {"pattern": "[0-9]{10}", "required": true}, "--end": {"pattern": "[0-9]{10}", "required": true}, "--step": {"pattern": "[1-9][0-9]{0,3}[smh]", "default": "60s"}}
+    },
+    "_get": {
+      "internal": true,
+      "args": [{"name": "server", "enum": "@prom_servers"}, {"name": "api", "enum": ["query", "query_range"]}, {"name": "params", "pattern": "query=[A-Za-z0-9%._~-]+(&(time|start|end|step)=[0-9smh]{1,12}){0,3}"}],
+      "argv": ["exec", "{@prom_cluster}", "--", "kubectl", "get", "--raw", "/api/v1/namespaces/monitoring/services/{server}/proxy/api/v1/{api}?{params}"]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format": 1, "name": "demo", "summary": "替身命令，测核心行为", "command": "@demo", "timeout": 3, "max_output": 400,
+  "env": {"DEMO_FIXED": "@demo_fixed"}, "env_pass": ["DEMO_PASS"],
+  "actions": {
+    "ok": {"argv": ["ok"]},
+    "echo": {"summary": "原样打印参数", "args": [{"name": "words", "pattern": "[^\\x00]*", "many": true}], "argv": ["echo", "{words}"]},
+    "pair": {"args": [{"name": "first", "pattern": ".*"}, {"name": "second", "pattern": ".*"}], "argv": ["echo", "{first}/{second}", "x{@demo_fixed}"]},
+    "big": {"argv": ["big"]},
+    "bigfail": {"argv": ["bigfail"]},
+    "flood": {"argv": ["flood"]},
+    "links": {"argv": ["links"]},
+    "noise": {"argv": ["noise"]},
+    "empty": {"argv": ["empty"]},
+    "fail": {"argv": ["fail"]},
+    "env": {"argv": ["env"]},
+    "hang": {"summary": "卡住并留下子进程", "args": [{"name": "mark", "pattern": "[0-9.]{1,12}"}], "argv": ["hang", "{mark}"]},
+    "leave": {"summary": "自己结束，但留下占着输出的子进程", "args": [{"name": "mark", "pattern": "[0-9.]{1,12}"}], "argv": ["leave", "{mark}"]},
+    "sleep": {"args": [{"name": "seconds", "pattern": "[0-2](\\.[0-9])?"}], "argv": ["sleep", "{seconds}"]}
+  }
+}

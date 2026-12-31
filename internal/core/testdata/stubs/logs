@@ -1,0 +1,11 @@
+#!/bin/sh
+# 替身日志：svc-quiet 有日志但没有命中；svc-none 一条日志都没有；svc-slow 没查完；其余命中 2 条。
+case "$1 $2" in
+  "count svc-none") echo "0 complete";;
+  "count svc-quiet") [ -z "$3" ] && echo "120 complete" || echo "0 complete";;
+  "count svc-slow") echo "5 partial";;
+  "count svc-broken") echo "server error" >&2; exit 2;;
+  count*) echo "2 complete";;
+  lines*) echo "10:00:01 $3 a?token=leak1"; echo "10:00:02 $3 b";;
+  flood*) yes xxxxxxxxxxxxxxx | head -c 5000000;;
+esac

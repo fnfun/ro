@@ -1,0 +1,397 @@
+{
+  "format": 1,
+  "name": "aliyun",
+  "summary": "查阿里云资源，只有列出的产品和接口",
+  "command": "@gateway",
+  "needs": ["gateway"],
+  "env_pass": ["http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"],
+  "define": {
+    "value": "[^\\x00-\\x1f]+",
+    "not_value": "^-|^\\s*(@|(?i:[a-z0-9_]*file:))|://",
+    "local_file": "^-|^\\s*(@|(?i:[a-z0-9_]*file:))",
+    "region_host": "\\.(cn|ap|us|eu|me)-[a-z]+(-[1-9])?\\.aliyuncs\\.com"
+  },
+  "option_sets": {
+    "reply": {
+      "--cli-query": {"pattern": "{value}", "forbid": "{not_value}", "summary": "用 JMESPath 只取需要的字段"},
+      "--output": {"pattern": "cols=[A-Za-z0-9_.,:\\[\\]]+|rows=[A-Za-z0-9_.\\[\\]]+", "many": true, "summary": "按表格输出：--output cols=字段,字段 --output rows=路径"}
+    }
+  },
+  "actions": {
+    "alb GetLoadBalancerAttribute": {
+      "summary": "负载均衡：一个实例的详情",
+      "use": ["reply"],
+      "options": {
+        "--LoadBalancerId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "alb{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "alb", "GetLoadBalancerAttribute", "{options}"]
+    },
+    "alb ListLoadBalancers": {
+      "summary": "负载均衡：实例列表",
+      "use": ["reply"],
+      "options": {
+        "--NextToken": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--MaxResults": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ZoneId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--LoadBalancerStatus": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--LoadBalancerBussinessStatus": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--LoadBalancerIds.N": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--LoadBalancerIds": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--LoadBalancerNames.N": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--LoadBalancerNames": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--VpcIds.N": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--VpcIds": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--AddressType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PayType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ResourceGroupId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--AddressIpVersion": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Ipv6AddressType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DNSName": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "alb{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "alb", "ListLoadBalancers", "{options}"]
+    },
+    "alikafka GetConsumerList": {
+      "summary": "消息队列 Kafka：消费组列表",
+      "use": ["reply"],
+      "options": {
+        "--InstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--CurrentPage": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ConsumerId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "alikafka{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "alikafka", "GetConsumerList", "{options}"]
+    },
+    "alikafka GetConsumerProgress": {
+      "summary": "消息队列 Kafka：消费组的积压",
+      "use": ["reply"],
+      "options": {
+        "--InstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ConsumerId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--HideLastTimestamp": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "alikafka{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "alikafka", "GetConsumerProgress", "{options}"]
+    },
+    "alikafka GetInstanceList": {
+      "summary": "消息队列 Kafka：实例列表",
+      "use": ["reply"],
+      "options": {
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--OrderId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceId.N": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ResourceGroupId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Series": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "alikafka{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "alikafka", "GetInstanceList", "{options}"]
+    },
+    "alikafka GetTopicList": {
+      "summary": "消息队列 Kafka：主题列表",
+      "use": ["reply"],
+      "options": {
+        "--InstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--CurrentPage": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Topic": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "alikafka{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "alikafka", "GetTopicList", "{options}"]
+    },
+    "ecs DescribeDisks": {
+      "summary": "云服务器：云盘列表",
+      "use": ["reply"],
+      "options": {
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ZoneId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DiskIds": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DiskType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Category": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PerformanceLevel": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Status": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--SnapshotId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Portable": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DeleteWithInstance": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DeleteAutoSnapshot": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageNumber": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--NextToken": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--MaxResults": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DiskName": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--AutoSnapshotPolicyId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--EnableAutoSnapshot": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--EnableAutomatedSnapshotPolicy": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DiskChargeType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--LockReason": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Filter.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Filter.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ResourceGroupId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--EnableShared": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Encrypted": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DryRun": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--KMSKeyId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--MultiAttach": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--AdditionalAttributes.N": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "ecs{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "ecs", "DescribeDisks", "{options}"]
+    },
+    "ecs DescribeInstanceAutoRenewAttribute": {
+      "summary": "云服务器：自动续费设置",
+      "use": ["reply"],
+      "options": {
+        "--InstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RenewalStatus": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageNumber": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "ecs{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "ecs", "DescribeInstanceAutoRenewAttribute", "{options}"]
+    },
+    "ecs DescribeInstances": {
+      "summary": "云服务器：实例列表",
+      "use": ["reply"],
+      "options": {
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--VpcId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--VSwitchId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ZoneId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceNetworkType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--SecurityGroupId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceIds": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageNumber": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--NextToken": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--MaxResults": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InnerIpAddresses": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PrivateIpAddresses": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PublicIpAddresses": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--EipAddresses": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceChargeType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InternetChargeType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceName": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ImageId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Status": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--LockReason": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Filter.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Filter.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DeviceAvailable": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--IoOptimized": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--NeedSaleCycle": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceTypeFamily": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--KeyPairName": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ResourceGroupId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--HpcClusterId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RdmaIpAddresses": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DryRun": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--HttpEndpoint": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--HttpTokens": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--HttpPutResponseHopLimit": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Ipv6Address.N": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--AdditionalAttributes.N": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "ecs{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "ecs", "DescribeInstances", "{options}"]
+    },
+    "polardb DescribeDBClusterEndpoints": {
+      "summary": "PolarDB 数据库：集群的连接地址",
+      "use": ["reply"],
+      "options": {
+        "--DBClusterId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DBEndpointId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DescribeType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PolarFsInstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "polardb{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "polardb", "DescribeDBClusterEndpoints", "{options}"]
+    },
+    "polardb DescribeDBClusterPerformance": {
+      "summary": "PolarDB 数据库：集群的性能指标",
+      "use": ["reply"],
+      "options": {
+        "--DBClusterId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Type": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--StartTime": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--EndTime": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Interval": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--SubGroupName": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "polardb{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "polardb", "DescribeDBClusterPerformance", "{options}"]
+    },
+    "polardb DescribeDBClusters": {
+      "summary": "PolarDB 数据库：集群列表",
+      "use": ["reply"],
+      "options": {
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DBClusterIds": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DBClusterDescription": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ConnectionString": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DBClusterStatus": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DBType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DescribeType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DBVersion": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RecentCreationInterval": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RecentExpirationInterval": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Expired": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageNumber": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ResourceGroupId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PayType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DBNodeIds": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "polardb{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "polardb", "DescribeDBClusters", "{options}"]
+    },
+    "r-kvstore DescribeAccounts": {
+      "summary": "Redis 和 Tair：账号列表，不含密码",
+      "use": ["reply"],
+      "options": {
+        "--InstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--AccountName": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--SearchAccountName": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageNumber": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "r-kvstore{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "r-kvstore", "DescribeAccounts", "{options}"]
+    },
+    "r-kvstore DescribeInstanceAttribute": {
+      "summary": "Redis 和 Tair：一个实例的详情",
+      "use": ["reply"],
+      "options": {
+        "--InstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "r-kvstore{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "r-kvstore", "DescribeInstanceAttribute", "{options}"]
+    },
+    "r-kvstore DescribeInstances": {
+      "summary": "Redis 和 Tair：实例列表",
+      "use": ["reply"],
+      "options": {
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceIds": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceStatus": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ChargeType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--NetworkType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--EngineVersion": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceClass": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--VpcId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--VSwitchId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageNumber": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--InstanceType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--SearchKey": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ArchitectureType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Expired": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ZoneId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ResourceGroupId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--GlobalInstance": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--EditionType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PrivateIp": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--NodeType": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "r-kvstore{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "r-kvstore", "DescribeInstances", "{options}"]
+    },
+    "r-kvstore DescribeSecurityIps": {
+      "summary": "Redis 和 Tair：IP 白名单",
+      "use": ["reply"],
+      "options": {
+        "--InstanceId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "r-kvstore{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "r-kvstore", "DescribeSecurityIps", "{options}"]
+    },
+    "sls GetLogStore": {
+      "summary": "日志服务：一个日志库的设置",
+      "use": ["reply"],
+      "options": {
+        "--logstore": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--project": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"enum": "@aliyun_sls_endpoints"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "sls", "GetLogStore", "{options}"]
+    },
+    "sls GetLogs": {
+      "summary": "日志服务：按检索语句取日志",
+      "use": ["reply"],
+      "options": {
+        "--project": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--logstore": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--from": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--line": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--offset": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--query": {"pattern": "{value}", "forbid": "{local_file}"},
+        "--reverse": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--to": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"enum": "@aliyun_sls_endpoints"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "sls", "GetLogs", "{options}"]
+    },
+    "sls ListLogStores": {
+      "summary": "日志服务：日志库列表",
+      "use": ["reply"],
+      "options": {
+        "--project": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--offset": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"enum": "@aliyun_sls_endpoints"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "sls", "ListLogStores", "{options}"]
+    },
+    "vpc DescribeVpcs": {
+      "summary": "专有网络：网络列表",
+      "use": ["reply"],
+      "options": {
+        "--VpcId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--RegionId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--VpcName": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--IsDefault": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DryRun": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--ResourceGroupId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageNumber": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--PageSize": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--VpcOwnerId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--DhcpOptionsSetId": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--EnableIpv6": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Key": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--Tag.N.Value": {"pattern": "{value}", "forbid": "{not_value}"},
+        "--endpoint": {"pattern": "vpc{region_host}"}
+      },
+      "argv": ["exec", "{@aliyun_connection}", "--", "vpc", "DescribeVpcs", "{options}"]
+    }
+  }
+}

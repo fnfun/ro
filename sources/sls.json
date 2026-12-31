@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "name": "sls",
+  "summary": "直接对阿里云日志服务（SLS）的一个日志库执行检索或分析语句，返回打过码的原始结果。查容器日志优先用 logs，它会核对有没有查完",
+  "command": "@gateway",
+  "handler": "@logs_handler",
+  "own_mask": true,
+  "needs": ["gateway"],
+  "timeout": 60,
+  "env_pass": ["http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"],
+  "define": {
+    "statement": "[^\\x00-\\x08\\x0b-\\x1f\\x7f]+",
+    "local_file": "^-|^\\s*(@|(?i:[a-z0-9_]*file:))"
+  },
+  "actions": {
+    "query": {
+      "summary": "语句和控制台里的写法相同，如 'error and _container_name_: shop | select count(*)'",
+      "args": [
+        {"name": "project", "pattern": "[a-z0-9][a-z0-9-]+"},
+        {"name": "logstore", "pattern": "[A-Za-z0-9][A-Za-z0-9_-]+"},
+        {"name": "statement", "pattern": "{statement}", "forbid": "{local_file}"}
+      ],
+      "options": {
+        "--minutes": {"pattern": "[1-9][0-9]{0,5}", "default": "5", "summary": "往前看多久"},
+        "--line": {"pattern": "[1-9][0-9]?|100", "default": "100", "summary": "最多几条，对分析语句没用，那要写 limit"}
+      },
+      "handled": true
+    },
+    "_query": {
+      "args": [
+        {"name": "project", "pattern": "[a-z0-9][a-z0-9-]+"},
+        {"name": "logstore", "pattern": "[A-Za-z0-9][A-Za-z0-9_-]+"},
+        {"name": "from", "pattern": "[0-9]{9,10}"},
+        {"name": "to", "pattern": "[0-9]{10}"},
+        {"name": "statement", "pattern": "{statement}", "forbid": "{local_file}"},
+        {"name": "line", "pattern": "[1-9][0-9]?|100"}
+      ],
+      "internal": true,
+      "timeout": 60,
+      "argv": ["exec", "{@aliyun_connection}", "--", "sls", "GetLogs", "--endpoint", "{@log_endpoint}", "--project", "{project}", "--logstore", "{logstore}", "--from", "{from}", "--to", "{to}", "--query", "{statement}", "--line", "{line}"]
+    }
+  }
+}

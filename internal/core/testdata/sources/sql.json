@@ -1,0 +1,10 @@
+{
+  "format": 1, "name": "sql", "summary": "只读 SQL", "command": "@args",
+  "actions": {
+    "query": {
+      "summary": "单条只读查询",
+      "args": [{"name": "connection", "enum": "@databases"}, {"name": "sql", "pattern": "(?i:select|with|explain|show)[ \\t\\n(][^;\\\\]*", "forbid": "(?i:(^|[^a-z0-9_])(set_config|pg_terminate_backend|pg_cancel_backend|dblink[a-z0-9_]*|lo_[a-z0-9_]+|pg_read_[a-z0-9_]+|nextval|setval)([^a-z0-9_]|$))"}],
+      "argv": ["exec", "{connection}", "--input", "BEGIN READ ONLY; SET LOCAL statement_timeout='10s'; {sql}; COMMIT;"]
+    }
+  }
+}

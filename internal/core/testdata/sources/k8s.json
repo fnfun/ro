@@ -1,0 +1,17 @@
+{
+  "format": 1, "name": "k8s", "summary": "查集群", "command": "@args",
+  "actions": {
+    "get": {
+      "summary": "列出资源；没列出的资源类型（含 secrets）一律拒绝",
+      "args": [{"name": "cluster", "enum": "@clusters"}, {"name": "what", "pattern": "(pods?|po|deployments?|deploy|services?|svc|ingress(es)?|ing|events?|ev|nodes?|no|replicasets?|rs|jobs?|cronjobs?|hpa|rollouts?)(/[a-z0-9.-]+)?"}, {"name": "names", "pattern": "[a-z0-9][a-z0-9.-]*", "optional": true, "many": true}],
+      "options": {"--namespace": {"alias": "-n", "pattern": "[a-z0-9-]{1,63}"}, "--all-namespaces": {"alias": "-A"}, "--output": {"alias": "-o", "enum": ["wide", "name", "yaml", "json"]}, "--selector": {"alias": "-l", "pattern": "[A-Za-z0-9_./,=!-]{1,200}"}, "--sort-by": {"pattern": "[A-Za-z0-9_.\\[\\]{}]{1,80}"}},
+      "argv": ["exec", "{cluster}", "--", "kubectl", "get", "{options}", "{what}", "{names}"]
+    },
+    "logs": {
+      "summary": "容器日志，必须限量",
+      "args": [{"name": "cluster", "enum": "@clusters"}, {"name": "pod", "pattern": "[a-z0-9][a-z0-9.-]*"}],
+      "options": {"--namespace": {"alias": "-n", "pattern": "[a-z0-9-]{1,63}"}, "--container": {"alias": "-c", "pattern": "[a-z0-9-]{1,63}"}, "--since": {"pattern": "[1-9][0-9]{0,3}[smh]"}, "--previous": {"alias": "-p"}, "--tail": {"pattern": "[0-9]{1,3}|1000", "default": "300"}},
+      "argv": ["exec", "{cluster}", "--", "kubectl", "logs", "{options}", "{pod}"]
+    }
+  }
+}
