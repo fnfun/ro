@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "name": "prometheus",
+  "summary": "查集群里的 Prometheus，只能用 PromQL 查指标",
+  "command": "@gateway",
+  "handler": "~/.config/ro/handlers/prometheus.py",
+  "needs": ["gateway"],
+  "timeout": 60,
+  "env_pass": ["http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"],
+  "define": {
+    "unix": "[1-9][0-9]{9}"
+  },
+  "actions": {
+    "query": {
+      "summary": "查一个时间点的值",
+      "args": [
+        {"name": "server", "enum": "@prometheus_servers"},
+        {"name": "expr", "pattern": "[^\\x00-\\x1f]+"}
+      ],
+      "options": {
+        "--time": {"pattern": "{unix}", "summary": "Unix 秒数，不写就是现在"}
+      },
+      "handled": true
+    },
+    "range": {
+      "summary": "查一段时间的变化，默认最近 60 分钟",
+      "args": [
+        {"name": "server", "enum": "@prometheus_servers"},
+        {"name": "expr", "pattern": "[^\\x00-\\x1f]+"}
+      ],
+      "options": {
+        "--minutes": {"pattern": "[1-9][0-9]{0,3}|10080", "default": "60", "summary": "往前多少分钟，最多 10080"},
+        "--end": {"pattern": "{unix}", "summary": "到什么时候为止，Unix 秒数，不写就是现在"},
+        "--step": {"pattern": "[1-9][0-9]{0,4}", "summary": "每个点间隔多少秒，不写就取大约 60 个点"}
+      },
+      "handled": true
+    },
+    "_query": {
+      "args": [
+        {"name": "server", "enum": "@prometheus_servers"},
+        {"name": "params", "pattern": "query=[A-Za-z0-9%._~-]+(&time={unix})?"}
+      ],
+      "internal": true,
+      "argv": ["exec", "{@prometheus_connection}", "--", "kubectl", "get", "--raw", "/api/v1/namespaces/{@prometheus_namespace}/services/{server}/proxy/api/v1/query?{params}"]
+    },
+    "_query_range": {
+      "args": [
+        {"name": "server", "enum": "@prometheus_servers"},
+        {"name": "params", "pattern": "query=[A-Za-z0-9%._~-]+&start={unix}&end={unix}&step=[1-9][0-9]{0,5}"}
+      ],
+      "internal": true,
+      "argv": ["exec", "{@prometheus_connection}", "--", "kubectl", "get", "--raw", "/api/v1/namespaces/{@prometheus_namespace}/services/{server}/proxy/api/v1/query_range?{params}"]
+    }
+  }
+}

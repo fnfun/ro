@@ -1,0 +1,6 @@
+{
+  "format": 1, "name": "chat", "summary": "聊天消息，只在指定会话里可用", "command": "@args", "session": "owner-dm",
+  "actions": {
+    "get": {"summary": "读一条消息", "args": [{"name": "id", "pattern": "om_[a-z0-9]{1,40}"}], "argv": ["message", "get", "--as", "user", "{id}"]}
+  }
+}

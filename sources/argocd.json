@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "name": "argocd",
+  "summary": "查 Argo CD 所在的集群：只限名单里的命名空间，看不了 Secret 和 ConfigMap",
+  "command": "@gateway",
+  "needs": ["gateway"],
+  "env_pass": ["http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"],
+  "define": {
+    "type": "(?i:all|pods|pod|po|deployments|deployment|deploy|replicasets|replicaset|rs|statefulsets|statefulset|sts|daemonsets|daemonset|ds|jobs|job|cronjobs|cronjob|cj|services|service|svc|endpoints|ep|endpointslices|endpointslice|ingresses|ingress|ing|ingressclasses|ingressclass|networkpolicies|networkpolicy|netpol|nodes|node|no|namespaces|namespace|ns|events|event|ev|horizontalpodautoscalers|horizontalpodautoscaler|hpa|poddisruptionbudgets|poddisruptionbudget|pdb|persistentvolumes|persistentvolume|pv|persistentvolumeclaims|persistentvolumeclaim|pvc|storageclasses|storageclass|sc|resourcequotas|resourcequota|quota|limitranges|limitrange|limits|controllerrevisions|controllerrevision|leases|lease|rollouts|rollout|ro|analysisruns|analysisrun|ar|analysistemplates|analysistemplate|at|experiments|experiment|exp|applications|application|app|apps|applicationsets|applicationset|appset|appsets|appprojects|appproject|appproj|appprojs|certificates|certificate|cert|certs|clusteraliyunpipelineconfigs|clusteraliyunpipelineconfig)(\\.[A-Za-z0-9.-]+)?",
+    "name": "[A-Za-z0-9][A-Za-z0-9.:_-]*",
+    "text": "[^\\x00-\\x1f]+",
+    "none": "No resources found( in \\S+ namespace\\.)?"
+  },
+  "option_sets": {
+    "common": {
+      "--namespace": {"alias": "-n", "required": true, "enum": "@argocd_namespaces"},
+      "--request-timeout": {"pattern": "[0-9]+(ms|s|m)?"}
+    },
+    "many": {
+      "--selector": {"pattern": "{text}", "forbid": "argocd-cm", "alias": "-l"}
+    }
+  },
+  "actions": {
+    "get": {
+      "summary": "列出资源；what 是类型（可以用逗号隔开几个）或 类型/名字",
+      "args": [
+        {"name": "what", "pattern": "{type}(,{type})*|{type}/{name}"},
+        {"name": "names", "pattern": "{name}|{type}/{name}", "forbid": "argocd-cm", "optional": true, "many": true}
+      ],
+      "use": ["common", "many"],
+      "options": {
+        "--output": {"alias": "-o", "pattern": "wide|name|json|yaml|(?s:(jsonpath|jsonpath-as-json|custom-columns)=.+)", "forbid": "argocd-cm"},
+        "--field-selector": {"pattern": "{text}", "forbid": "argocd-cm"},
+        "--sort-by": {"pattern": "{text}", "forbid": "argocd-cm"},
+        "--label-columns": {"pattern": "{text}", "forbid": "argocd-cm", "alias": "-L"},
+        "--chunk-size": {"pattern": "[0-9]{1,6}"},
+        "--no-headers": {"pattern": "true|false", "bare": true},
+        "--show-labels": {"pattern": "true|false", "bare": true},
+        "--show-kind": {"pattern": "true|false", "bare": true},
+        "--ignore-not-found": {"pattern": "true|false", "bare": true},
+        "--show-managed-fields": {"pattern": "true|false", "bare": true}
+      },
+      "empty_stderr": "{none}",
+      "argv": ["exec", "{@argocd_connection}", "--", "kubectl", "get", "{options}", "{what}", "{names}"]
+    },
+    "describe": {
+      "summary": "资源详情和相关事件",
+      "args": [
+        {"name": "what", "pattern": "{type}(,{type})*|{type}/{name}"},
+        {"name": "names", "pattern": "{name}|{type}/{name}", "forbid": "argocd-cm", "optional": true, "many": true}
+      ],
+      "use": ["common", "many"],
+      "options": {
+        "--show-events": {"pattern": "true|false", "bare": true}
+      },
+      "empty_stderr": "{none}",
+      "argv": ["exec", "{@argocd_connection}", "--", "kubectl", "describe", "{options}", "{what}", "{names}"]
+    },
+    "logs": {
+      "summary": "容器日志，没写 --tail 时只取最后 300 行",
+      "args": [
+        {"name": "target", "pattern": "{name}|{type}/{name}", "forbid": "argocd-cm", "optional": true},
+        {"name": "container", "pattern": "{name}", "forbid": "argocd-cm", "optional": true}
+      ],
+      "use": ["common"],
+      "options": {
+        "--container": {"alias": "-c", "pattern": "{name}", "forbid": "argocd-cm"},
+        "--all-containers": {"pattern": "true|false", "bare": true},
+        "--previous": {"pattern": "true|false", "bare": true, "alias": "-p"},
+        "--selector": {"pattern": "{text}", "forbid": "argocd-cm", "alias": "-l"},
+        "--tail": {"pattern": "[0-9]{1,3}|[1-4][0-9]{3}|5000", "default": "300", "summary": "最多 5000"},
+        "--since": {"pattern": "([0-9]+h)?([0-9]+m)?([0-9]+s)?", "max_age": "24h", "summary": "如 40m、2h"},
+        "--since-time": {"pattern": "[0-9TZ:.+-]+", "max_age": "24h", "summary": "如 2006-01-02T15:04:05+08:00"},
+        "--timestamps": {"pattern": "true|false", "bare": true},
+        "--prefix": {"pattern": "true|false", "bare": true},
+        "--ignore-errors": {"pattern": "true|false", "bare": true},
+        "--limit-bytes": {"pattern": "[0-9]+"},
+        "--max-log-requests": {"pattern": "[0-9]{1,6}"}
+      },
+      "empty_stderr": "{none}",
+      "argv": ["exec", "{@argocd_connection}", "--", "kubectl", "logs", "{options}", "{target}", "{container}"]
+    },
+    "top": {
+      "summary": "CPU 和内存用量",
+      "args": [
+        {"name": "what", "pattern": "(?i:pods|pod|po|nodes|node|no)"},
+        {"name": "name", "pattern": "{name}", "forbid": "argocd-cm", "optional": true}
+      ],
+      "use": ["common", "many"],
+      "options": {
+        "--containers": {"pattern": "true|false", "bare": true},
+        "--sort-by": {"pattern": "cpu|memory"},
+        "--no-headers": {"pattern": "true|false", "bare": true},
+        "--sum": {"pattern": "true|false", "bare": true},
+        "--field-selector": {"pattern": "{text}", "forbid": "argocd-cm"}
+      },
+      "empty_stderr": "{none}",
+      "argv": ["exec", "{@argocd_connection}", "--", "kubectl", "top", "{options}", "{what}", "{name}"]
+    },
+    "explain": {
+      "summary": "字段说明",
+      "args": [
+        {"name": "what", "pattern": "{type}"}
+      ],
+      "use": ["common"],
+      "options": {
+        "--recursive": {"pattern": "true|false", "bare": true},
+        "--api-version": {"pattern": "[a-z0-9./]+"}
+      },
+      "argv": ["exec", "{@argocd_connection}", "--", "kubectl", "explain", "{options}", "{what}"]
+    },
+    "api-resources": {
+      "summary": "集群支持哪些资源类型",
+      "use": ["common"],
+      "options": {
+        "--output": {"alias": "-o", "pattern": "wide|name"},
+        "--namespaced": {"pattern": "true|false", "bare": true},
+        "--no-headers": {"pattern": "true|false", "bare": true},
+        "--api-group": {"pattern": "[a-z0-9.-]*"},
+        "--verbs": {"pattern": "[a-z,]+"},
+        "--categories": {"pattern": "[a-z,]+"},
+        "--sort-by": {"pattern": "name|kind"}
+      },
+      "argv": ["exec", "{@argocd_connection}", "--", "kubectl", "api-resources", "{options}"]
+    }
+  }
+}

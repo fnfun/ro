@@ -1,0 +1,3 @@
+#!/bin/sh
+# 替身网关：把收到的参数逐个打印出来。
+for x; do printf '[%s]' "$x"; done; echo

@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "name": "codegraph",
+  "summary": "查 codegraph 索引里的符号和调用关系，第一行说明索引对应哪个提交。这是线索，不是证据：会漏掉当参数传、赋给变量或注入的函数，重要结论再用 git grep 核对",
+  "command": "@codegraph",
+  "handler": "~/.config/ro/handlers/codegraph.py",
+  "timeout": 60,
+  "env": {
+    "CODEGRAPH_TELEMETRY": "0",
+    "CODEGRAPH_NO_UPDATE_CHECK": "1",
+    "CODEGRAPH_NO_DAEMON": "1",
+    "DO_NOT_TRACK": "1",
+    "NO_COLOR": "1"
+  },
+  "define": {
+    "word": "[^\\x00-\\x1f]*[^\\x00-\\x20][^\\x00-\\x1f]*",
+    "outside": "^[/~]|(^|/)\\.\\.(/|$)",
+    "path": "[\\pL\\pN_.][\\pL\\pN_./-]*",
+    "count": "[1-9][0-9]{0,2}"
+  },
+  "actions": {
+    "callers": {
+      "summary": "谁调用了这个函数",
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".codegraph/codegraph.db"},
+        {"name": "words", "pattern": "{word}", "forbid": "{outside}"}
+      ],
+      "options": {
+        "--limit": {"pattern": "{count}"},
+        "--file": {"pattern": "{path}", "forbid": "{outside}", "summary": "只看这个文件里的定义"}
+      },
+      "handled": true
+    },
+    "callees": {
+      "summary": "这个函数调用了谁",
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".codegraph/codegraph.db"},
+        {"name": "words", "pattern": "{word}", "forbid": "{outside}"}
+      ],
+      "options": {
+        "--limit": {"pattern": "{count}"},
+        "--file": {"pattern": "{path}", "forbid": "{outside}", "summary": "只看这个文件里的定义"}
+      },
+      "handled": true
+    },
+    "query": {
+      "summary": "按名字找符号",
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".codegraph/codegraph.db"},
+        {"name": "words", "pattern": "{word}", "forbid": "{outside}"}
+      ],
+      "options": {
+        "--limit": {"pattern": "{count}"},
+        "--kind": {"pattern": "[a-z_]+", "summary": "function、method、struct 等"}
+      },
+      "handled": true
+    },
+    "explore": {
+      "summary": "一次看几个符号或文件的源码和调用路径",
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".codegraph/codegraph.db"},
+        {"name": "words", "pattern": "{word}", "forbid": "{outside}", "many": true}
+      ],
+      "options": {
+        "--max-files": {"pattern": "{count}"}
+      },
+      "handled": true
+    },
+    "_ask": {
+      "args": [
+        {"name": "action", "enum": ["callers", "callees", "query", "explore"]},
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".codegraph/codegraph.db"},
+        {"name": "words", "pattern": "{word}", "forbid": "{outside}", "many": true}
+      ],
+      "options": {
+        "--limit": {"pattern": "{count}"},
+        "--file": {"pattern": "{path}", "forbid": "{outside}"},
+        "--kind": {"pattern": "[a-z_]+"},
+        "--max-files": {"pattern": "{count}"}
+      },
+      "internal": true,
+      "argv": ["{action}", "--path={repo}", "{options}", "--", "{words}"]
+    },
+    "_status": {
+      "args": [{"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"}],
+      "internal": true,
+      "command": "git",
+      "argv": ["--no-optional-locks", "-C", "{repo}", "-c", "core.fsmonitor=false", "status", "--porcelain=v2", "--branch", "--untracked-files=no"]
+    },
+    "_default": {
+      "args": [{"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"}],
+      "internal": true,
+      "command": "git",
+      "argv": ["-C", "{repo}", "for-each-ref", "--format=%(objectname) %(symref:short)", "refs/remotes/origin/HEAD"]
+    },
+    "_distance": {
+      "args": [
+        {"name": "repo", "type": "dir", "within": "@git_roots", "marker": ".git"},
+        {"name": "range", "pattern": "[0-9a-f]{40,64}\\.\\.\\.[0-9a-f]{40,64}"}
+      ],
+      "internal": true,
+      "command": "git",
+      "argv": ["-C", "{repo}", "rev-list", "--left-right", "--count", "{range}"]
+    }
+  }
+}

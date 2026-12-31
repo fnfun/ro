@@ -1,0 +1,15 @@
+{
+  "format": 1, "name": "logs", "summary": "搜日志，区分没有命中和没查完", "command": "@logs", "timeout": 10,
+  "handler": "@self", "env": {"RO_TEST_ROLE": "logs"},
+  "actions": {
+    "search": {
+      "summary": "按关键词搜一个服务的日志", "handled": true,
+      "args": [{"name": "service", "pattern": "[a-z][a-z0-9-]{0,40}"}, {"name": "text", "pattern": "[^\\x00-\\x1f]{1,200}"}],
+      "options": {"--limit": {"pattern": "[1-9][0-9]?"}}
+    },
+    "flood": {"summary": "原始输出超过上限", "handled": true},
+    "_flood": {"internal": true, "argv": ["flood"]},
+    "_count": {"internal": true, "args": [{"name": "service", "pattern": "[a-z][a-z0-9-]{0,40}"}, {"name": "text", "pattern": "[^\\x00-\\x1f]{0,200}"}], "argv": ["count", "{service}", "{text}"]},
+    "_lines": {"internal": true, "args": [{"name": "service", "pattern": "[a-z][a-z0-9-]{0,40}"}, {"name": "text", "pattern": "[^\\x00-\\x1f]{1,200}"}, {"name": "limit", "pattern": "[1-9][0-9]?"}], "argv": ["lines", "{service}", "{text}", "{limit}"]}
+  }
+}

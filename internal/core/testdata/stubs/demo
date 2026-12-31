@@ -1,0 +1,19 @@
+#!/bin/sh
+# 替身命令：不连网，只产生固定输出。
+case "$1" in
+  ok) echo ok;;
+  echo) shift; for x; do printf '<%s>\n' "$x"; done;;
+  big) i=0; while [ $i -lt 100 ]; do echo "第 $i 行 0123456789"; i=$((i+1)); done;;
+  bigfail) i=0; while [ $i -lt 100 ]; do echo "第 $i 行 0123456789"; i=$((i+1)); done; echo '真正的原因' >&2; exit 2;;
+  flood) yes xxxxxxxxxxxxxxx | head -c 5000000;;
+  links) echo 'https://x.example/open?token=abc123&chat=9'; echo 'https://x.example/a?chat_token%3Dsecret99 end'
+    echo 'https://x.example/cb#accessToken=frag77'; printf 'https://x.example/?to\033[0mken=split55\n'; echo 'err link ?access_token=zzz9' >&2;;
+  noise) printf 'a\033[31mred\033[0m b\377c\007\r\n';;
+  empty) :;;
+  fail) echo part; echo 'boom ?token=qqq1' >&2; exit 7;;
+  env) env;;
+  hang) sleep "$2" & sleep "$2";;
+  leave) sleep "$2" & echo left;;
+  sleep) sleep "$2"; echo "slept $2";;
+  touch) : > "$2";;
+esac

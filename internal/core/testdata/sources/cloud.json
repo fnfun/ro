@@ -1,0 +1,13 @@
+{
+  "format": 1, "name": "cloud", "summary": "云平台只读接口，逐个列出", "command": "@args",
+  "actions": {
+    "ecs DescribeInstances": {
+      "summary": "云主机列表", "options": {"--RegionId": {"pattern": "[a-z0-9-]{1,40}"}, "--PageSize": {"pattern": "[1-9][0-9]?"}},
+      "argv": ["exec", "cloud", "--", "ecs", "DescribeInstances", "{options}"]
+    },
+    "alb ListRules": {
+      "summary": "负载均衡转发规则", "options": {"--RegionId": {"pattern": "[a-z0-9-]{1,40}"}},
+      "argv": ["exec", "cloud", "--", "alb", "ListRules", "{options}"]
+    }
+  }
+}

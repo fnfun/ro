@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "psql",
+  "summary": "用本机的 psql 直接查 PostgreSQL，连接信息在 ~/.pg_service.conf",
+  "command": "psql",
+  "define": {
+    "banned": "(?i)\\b(set_config|pg_terminate_backend|pg_cancel_backend|dblink\\w*|lo_\\w*|pg_read_\\w*|nextval|setval|pg_ls_\\w*|pg_stat_file|pg_file_\\w*|pg_reload_conf|pg_rotate_logfile|pg_switch_wal|pg_promote|pg_(create|drop|copy)_\\w*|pg_logical_\\w*|pg_replication_\\w*|pg_notify|pg_\\w*advisory\\w*|pg_authid|pg_shadow|pg_user_mappings?|pg_subscription|pg_hba_file_rules|(query|cursor|table|schema|database)_to_xml\\w*|uescape)\\b"
+  },
+  "actions": {
+    "query": {
+      "summary": "一条 SELECT、WITH、EXPLAIN 或 SHOW，在只读事务里执行，最多 10 秒",
+      "args": [
+        {"name": "service", "enum": "@psql_services"},
+        {"name": "sql", "pattern": "\\s*(?i:select|with|explain|show)([^\\pL\\pN_;\\\\][^;\\\\]*)?;*\\s*", "forbid": "{banned}"}
+      ],
+      "argv": ["-X", "-w", "-v", "ON_ERROR_STOP=1", "service={service}", "-c", "BEGIN READ ONLY; SET LOCAL statement_timeout='10s'; {sql}; COMMIT;"]
+    }
+  }
+}

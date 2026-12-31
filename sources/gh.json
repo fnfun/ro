@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "name": "gh",
+  "summary": "查 GitHub 的 PR 和 Actions 构建，整理成几行。已合并、构建成功都不等于已上线",
+  "command": "@gh",
+  "handler": "~/.config/ro/handlers/gh.py",
+  "env": {
+    "GH_PROMPT_DISABLED": "1",
+    "GH_NO_UPDATE_NOTIFIER": "1",
+    "GH_NO_EXTENSION_UPDATE_NOTIFIER": "1",
+    "GH_TELEMETRY": "false",
+    "DO_NOT_TRACK": "1",
+    "GH_PAGER": "cat",
+    "NO_COLOR": "1"
+  },
+  "env_pass": ["http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"],
+  "define": {
+    "sha": "[0-9a-f]{7,40}",
+    "ref": "[A-Za-z0-9_][\\pL\\pN_./-]*"
+  },
+  "option_sets": {
+    "prs": {
+      "--state": {"enum": ["open", "closed", "merged", "all"], "default": "all"},
+      "--base": {"pattern": "{ref}", "summary": "合到哪个分支"},
+      "--head": {"pattern": "{ref}", "summary": "从哪个分支来"},
+      "--limit": {"pattern": "[1-9][0-9]?", "default": "15"}
+    },
+    "runs": {
+      "--branch": {"pattern": "{ref}"},
+      "--commit": {"pattern": "{sha}"},
+      "--status": {"enum": ["queued", "in_progress", "completed", "success", "failure", "cancelled"]},
+      "--limit": {"pattern": "[1-9][0-9]?", "default": "15"}
+    }
+  },
+  "actions": {
+    "pr": {
+      "summary": "一个 PR 的状态、分支、合并时间和描述",
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "number", "pattern": "[1-9][0-9]{0,6}"}
+      ],
+      "handled": true
+    },
+    "pr files": {
+      "summary": "一个 PR 改了哪些文件",
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "number", "pattern": "[1-9][0-9]{0,6}"}
+      ],
+      "handled": true
+    },
+    "pr diff": {
+      "summary": "一个 PR 的改动",
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "number", "pattern": "[1-9][0-9]{0,6}"}
+      ],
+      "options": {
+        "--file": {"pattern": "[\\pL\\pN_.][\\pL\\pN_./-]*", "forbid": "(^|/)\\.\\.(/|$)", "summary": "只看路径里有这段文字的文件"}
+      },
+      "handled": true
+    },
+    "pr checks": {
+      "summary": "一个 PR 的检查，以及合并提交的构建",
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "number", "pattern": "[1-9][0-9]{0,6}"}
+      ],
+      "handled": true
+    },
+    "prs": {
+      "summary": "PR 列表",
+      "args": [
+        {"name": "repo", "enum": "@github_repos"}
+      ],
+      "use": ["prs"],
+      "handled": true
+    },
+    "commit": {
+      "summary": "一次提交属于哪个 PR、触发了哪些构建",
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "sha", "pattern": "{sha}"}
+      ],
+      "handled": true
+    },
+    "runs": {
+      "summary": "构建列表",
+      "args": [
+        {"name": "repo", "enum": "@github_repos"}
+      ],
+      "use": ["runs"],
+      "handled": true
+    },
+    "run": {
+      "summary": "一次构建的任务和步骤",
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "id", "pattern": "[1-9][0-9]{5,14}"}
+      ],
+      "handled": true
+    },
+    "_pr": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "number", "pattern": "[1-9][0-9]{0,6}"}
+      ],
+      "internal": true,
+      "argv": ["pr", "view", "{number}", "--json", "number,title,body,state,isDraft,createdAt,mergedAt,closedAt,mergedBy,mergeCommit,author,baseRefName,headRefName,headRefOid,changedFiles,additions,deletions,url", "--repo", "{@github_org}/{repo}"]
+    },
+    "_files": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "number", "pattern": "[1-9][0-9]{0,6}"}
+      ],
+      "internal": true,
+      "argv": ["api", "--method", "GET", "--paginate", "repos/{@github_org}/{repo}/pulls/{number}/files?per_page=100", "--jq", ".[] | tojson"]
+    },
+    "_diff": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "number", "pattern": "[1-9][0-9]{0,6}"}
+      ],
+      "internal": true,
+      "argv": ["pr", "diff", "{number}", "--color", "never", "--repo", "{@github_org}/{repo}"]
+    },
+    "_checks": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "number", "pattern": "[1-9][0-9]{0,6}"}
+      ],
+      "internal": true,
+      "argv": ["pr", "view", "{number}", "--json", "state,headRefOid,mergeCommit,baseRefName,statusCheckRollup", "--repo", "{@github_org}/{repo}"]
+    },
+    "_prs": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"}
+      ],
+      "use": ["prs"],
+      "internal": true,
+      "argv": ["pr", "list", "{options}", "--json", "number,state,title,baseRefName,headRefName,mergedAt,updatedAt", "--repo", "{@github_org}/{repo}"]
+    },
+    "_sha": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "sha", "pattern": "{sha}"}
+      ],
+      "internal": true,
+      "argv": ["api", "--method", "GET", "repos/{@github_org}/{repo}/commits/{sha}", "--jq", ".sha"]
+    },
+    "_commit_prs": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "sha", "pattern": "{sha}"}
+      ],
+      "internal": true,
+      "argv": ["api", "--method", "GET", "--paginate", "repos/{@github_org}/{repo}/commits/{sha}/pulls?per_page=100", "--jq", ".[] | tojson"]
+    },
+    "_runs": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"}
+      ],
+      "use": ["runs"],
+      "internal": true,
+      "argv": ["run", "list", "{options}", "--json", "databaseId,workflowName,status,conclusion,headBranch,headSha,event,createdAt,updatedAt,displayTitle", "--repo", "{@github_org}/{repo}"]
+    },
+    "_run": {
+      "args": [
+        {"name": "repo", "enum": "@github_repos"},
+        {"name": "id", "pattern": "[1-9][0-9]{5,14}"}
+      ],
+      "internal": true,
+      "argv": ["run", "view", "{id}", "--json", "databaseId,workflowName,status,conclusion,headBranch,headSha,event,createdAt,updatedAt,displayTitle,attempt,jobs,url", "--repo", "{@github_org}/{repo}"]
+    }
+  }
+}
