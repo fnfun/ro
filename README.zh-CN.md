@@ -180,7 +180,7 @@ for p in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64; do
   d="ro_${v}_${p%/*}_${p#*/}"
   mkdir -p "dist/$d"
   CGO_ENABLED=0 GOOS="${p%/*}" GOARCH="${p#*/}" go build -buildvcs=true -trimpath -ldflags='-s -w' -o "dist/$d/ro" .
-  git archive HEAD LICENSE README.md README.zh-CN.md docs handlers skills sources | tar -xf - -C "dist/$d"
+  git archive HEAD LICENSE NOTICE README.md README.zh-CN.md docs handlers skills sources | tar -xf - -C "dist/$d"
   # 不把本机的用户名和文件属性打进包里；这几个选项是 macOS 自带 tar 的
   COPYFILE_DISABLE=1 tar -C dist --uid 0 --gid 0 --uname root --gname root --no-xattrs -czf "dist/$d.tar.gz" "$d"
 done
@@ -191,4 +191,4 @@ gh release create "$v" dist/*.tar.gz dist/SHA256SUMS --verify-tag --prerelease -
 
 ## 协议
 
-本项目使用 [MIT 协议](LICENSE)。
+[Apache License 2.0](LICENSE)。再分发 `ro` 时，请附上许可证和 [NOTICE](NOTICE) 文件，并标明改过的文件。v0.2.0 按 MIT 协议发布。

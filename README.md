@@ -180,7 +180,7 @@ for p in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64; do
   d="ro_${v}_${p%/*}_${p#*/}"
   mkdir -p "dist/$d"
   CGO_ENABLED=0 GOOS="${p%/*}" GOARCH="${p#*/}" go build -buildvcs=true -trimpath -ldflags='-s -w' -o "dist/$d/ro" .
-  git archive HEAD LICENSE README.md README.zh-CN.md docs handlers skills sources | tar -xf - -C "dist/$d"
+  git archive HEAD LICENSE NOTICE README.md README.zh-CN.md docs handlers skills sources | tar -xf - -C "dist/$d"
   # keep the local user name and file attributes out of the archive, using flags of the tar that ships with macOS
   COPYFILE_DISABLE=1 tar -C dist --uid 0 --gid 0 --uname root --gname root --no-xattrs -czf "dist/$d.tar.gz" "$d"
 done
@@ -191,4 +191,4 @@ gh release create "$v" dist/*.tar.gz dist/SHA256SUMS --verify-tag --prerelease -
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[Apache License 2.0](LICENSE). If you redistribute `ro`, include the license and the [NOTICE](NOTICE) file, and mark the files you changed. v0.2.0 was released under the MIT License.
